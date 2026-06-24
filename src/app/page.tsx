@@ -202,8 +202,14 @@ export default function Home() {
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           {cartOpen && (
-            <div className="mx-auto w-full max-w-2xl rounded-t-2xl bg-white px-3 pt-3 dark:bg-stone-950 sm:px-6">
-              <ul className="max-h-72 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-800">
+            <div
+              className="mx-auto flex w-full max-w-2xl flex-col rounded-t-2xl bg-white px-3 pt-3 dark:bg-stone-950 sm:px-6"
+              style={{
+                maxHeight:
+                  "calc(100dvh - 5.5rem - env(safe-area-inset-bottom))",
+              }}
+            >
+              <ul className="flex-1 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-800">
                 {entries.map((e) => (
                   <li
                     key={e.key}
@@ -226,7 +232,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setCart({})}
-                className="mb-3 mt-1 py-1 text-xs font-medium text-stone-400 underline"
+                className="mb-3 mt-1 shrink-0 py-1 text-xs font-medium text-stone-400 underline"
               >
                 Clear order
               </button>
