@@ -30,18 +30,18 @@ function Stepper({
         aria-label={`Decrease ${label}`}
         onClick={() => onChange(qty - 1)}
         disabled={qty === 0}
-        className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-stone-600 disabled:opacity-30 dark:border-stone-700 dark:text-stone-300"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-stone-300 text-lg text-stone-600 disabled:opacity-30 dark:border-stone-700 dark:text-stone-300"
       >
         −
       </button>
-      <span className="w-4 text-center text-sm tabular-nums text-stone-900 dark:text-stone-50">
+      <span className="w-5 shrink-0 text-center text-sm tabular-nums text-stone-900 dark:text-stone-50">
         {qty}
       </span>
       <button
         type="button"
         aria-label={`Increase ${label}`}
         onClick={() => onChange(qty + 1)}
-        className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-stone-300 text-lg text-stone-600 dark:border-stone-700 dark:text-stone-300"
       >
         +
       </button>
@@ -73,11 +73,11 @@ export default function Home() {
 
   return (
     <div className="flex flex-col flex-1 bg-stone-50 dark:bg-black">
-      <header className="border-b border-stone-200 bg-white px-6 py-8 text-center dark:border-stone-800 dark:bg-black">
-        <h1 className="text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-50">
+      <header className="border-b border-stone-200 bg-white px-6 py-6 text-center dark:border-stone-800 dark:bg-black sm:py-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-50 sm:text-3xl">
           Shalom
         </h1>
-        <p className="mt-1 text-sm uppercase tracking-widest text-stone-500">
+        <p className="mt-1 text-xs uppercase tracking-widest text-stone-500 sm:text-sm">
           Menu
         </p>
       </header>
@@ -98,7 +98,7 @@ export default function Home() {
         ))}
       </nav>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 pb-28 sm:px-6">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 sm:py-8" style={{ paddingBottom: "calc(7rem + env(safe-area-inset-bottom))" }}>
         {section.subsections.map((sub) => (
           <section key={sub.title} className="mb-8">
             <h2 className="mb-3 text-lg font-semibold text-stone-800 dark:text-stone-100">
@@ -109,7 +109,7 @@ export default function Home() {
                 if (item.sizes) {
                   return (
                     <li key={item.name} className="py-2.5">
-                      <div className="mb-2 flex items-baseline justify-between gap-4">
+                      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                         <span className="text-stone-700 dark:text-stone-300">
                           {item.name}
                         </span>
@@ -129,7 +129,7 @@ export default function Home() {
                           return (
                             <div
                               key={size.label}
-                              className="flex items-center justify-between gap-4 pl-2"
+                              className="flex items-center justify-between gap-3 pl-2"
                             >
                               <span className="text-sm text-stone-500 dark:text-stone-400">
                                 {size.label} · {size.price}
@@ -156,12 +156,12 @@ export default function Home() {
                 return (
                   <li
                     key={item.name}
-                    className="flex items-center justify-between gap-4 py-2.5"
+                    className="flex items-center justify-between gap-3 py-2.5"
                   >
-                    <span className="text-stone-700 dark:text-stone-300">
+                    <span className="min-w-0 flex-1 text-stone-700 dark:text-stone-300">
                       {item.name}
                     </span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex shrink-0 items-center gap-3">
                       <span className="whitespace-nowrap font-medium text-stone-900 dark:text-stone-50">
                         {item.price}
                       </span>
@@ -188,16 +188,19 @@ export default function Home() {
       </footer>
 
       {totalCount > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-20">
+        <div
+          className="fixed inset-x-0 bottom-0 z-20"
+          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        >
           {cartOpen && (
-            <div className="mx-auto w-full max-w-2xl bg-white px-4 pt-3 dark:bg-stone-950 sm:px-6">
+            <div className="mx-auto w-full max-w-2xl bg-white px-3 pt-3 dark:bg-stone-950 sm:px-6">
               <ul className="max-h-72 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-800">
                 {entries.map((e) => (
                   <li
                     key={e.key}
-                    className="flex items-center justify-between gap-3 py-2 text-sm"
+                    className="flex items-center justify-between gap-2 py-2 text-sm"
                   >
-                    <span className="flex-1 text-stone-700 dark:text-stone-300">
+                    <span className="min-w-0 flex-1 truncate text-stone-700 dark:text-stone-300">
                       {e.name}
                     </span>
                     <Stepper
@@ -205,7 +208,7 @@ export default function Home() {
                       label={e.name}
                       onChange={(next) => setQty(e.key, e.name, e.price, next)}
                     />
-                    <span className="w-10 text-right font-medium text-stone-900 dark:text-stone-50">
+                    <span className="w-9 shrink-0 text-right font-medium text-stone-900 dark:text-stone-50">
                       {e.qty * e.price}
                     </span>
                   </li>
@@ -214,7 +217,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setCart({})}
-                className="mb-3 mt-1 text-xs font-medium text-stone-400 underline"
+                className="mb-3 mt-1 py-1 text-xs font-medium text-stone-400 underline"
               >
                 Clear order
               </button>
