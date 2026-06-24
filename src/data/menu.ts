@@ -1,11 +1,14 @@
 export type MenuItem = {
   name: string;
   price: string;
-  note?: string;
+  /** For items sold in multiple sizes/tiers (e.g. S/R/L coffee). When set,
+   * `price` is just the display string and `sizes` drives ordering. */
+  sizes?: { label: string; price: number }[];
 };
 
 /** Returns a numeric price only for plain single-price items (e.g. "79").
- * Tiered (S/R/L) or addon ("+10") prices are display-only and not orderable. */
+ * Tiered (S/R/L) or addon ("+10") prices are display-only and not orderable
+ * unless the item defines `sizes`. */
 export function orderablePrice(price: string): number | null {
   return /^\d+$/.test(price) ? Number(price) : null;
 }
@@ -116,7 +119,14 @@ export const menu: MenuSection[] = [
         items: [
           { name: "Jelly Coffee", price: "79" },
           { name: "Ice Cappuccino & Black Pearls", price: "86" },
-          { name: "Salted Cream Coffee (Cà phê muối)", price: "79/89" },
+          {
+            name: "Salted Cream Coffee (Cà phê muối)",
+            price: "79/89",
+            sizes: [
+              { label: "R", price: 79 },
+              { label: "L", price: 89 },
+            ],
+          },
           { name: "Coconut Coffee", price: "89" },
           { name: "Avocado Coffee", price: "89" },
         ],
@@ -137,17 +147,101 @@ export const menu: MenuSection[] = [
       {
         title: "Coffee (S / R / L)",
         items: [
-          { name: "Espresso", price: "62 / 72" },
-          { name: "Americano", price: "62 / 72 / 82" },
-          { name: "Flat White", price: "65 / 79 / 89" },
-          { name: "Cappuccino", price: "65 / 79 / 89" },
-          { name: "Café Latte", price: "65 / 79 / 89" },
-          { name: "Café Mocha", price: "69 / 79 / 89" },
-          { name: "Latte Macchiato", price: "79 / 89" },
-          { name: "Caramel Latte Macchiato", price: "82 / 92" },
-          { name: "Ice Coffee, Condensed Milk", price: "57 / 67 / 77" },
-          { name: "Vietnamese Black Coffee", price: "57 / 67 / 77" },
-          { name: "Shalom's Special Ice Coffee", price: "79 / 89" },
+          {
+            name: "Espresso",
+            price: "62 / 72",
+            sizes: [
+              { label: "S", price: 62 },
+              { label: "R", price: 72 },
+            ],
+          },
+          {
+            name: "Americano",
+            price: "62 / 72 / 82",
+            sizes: [
+              { label: "S", price: 62 },
+              { label: "R", price: 72 },
+              { label: "L", price: 82 },
+            ],
+          },
+          {
+            name: "Flat White",
+            price: "65 / 79 / 89",
+            sizes: [
+              { label: "S", price: 65 },
+              { label: "R", price: 79 },
+              { label: "L", price: 89 },
+            ],
+          },
+          {
+            name: "Cappuccino",
+            price: "65 / 79 / 89",
+            sizes: [
+              { label: "S", price: 65 },
+              { label: "R", price: 79 },
+              { label: "L", price: 89 },
+            ],
+          },
+          {
+            name: "Café Latte",
+            price: "65 / 79 / 89",
+            sizes: [
+              { label: "S", price: 65 },
+              { label: "R", price: 79 },
+              { label: "L", price: 89 },
+            ],
+          },
+          {
+            name: "Café Mocha",
+            price: "69 / 79 / 89",
+            sizes: [
+              { label: "S", price: 69 },
+              { label: "R", price: 79 },
+              { label: "L", price: 89 },
+            ],
+          },
+          {
+            name: "Latte Macchiato",
+            price: "79 / 89",
+            sizes: [
+              { label: "R", price: 79 },
+              { label: "L", price: 89 },
+            ],
+          },
+          {
+            name: "Caramel Latte Macchiato",
+            price: "82 / 92",
+            sizes: [
+              { label: "R", price: 82 },
+              { label: "L", price: 92 },
+            ],
+          },
+          {
+            name: "Ice Coffee, Condensed Milk",
+            price: "57 / 67 / 77",
+            sizes: [
+              { label: "S", price: 57 },
+              { label: "R", price: 67 },
+              { label: "L", price: 77 },
+            ],
+          },
+          {
+            name: "Vietnamese Black Coffee",
+            price: "57 / 67 / 77",
+            sizes: [
+              { label: "S", price: 57 },
+              { label: "R", price: 67 },
+              { label: "L", price: 77 },
+            ],
+          },
+          {
+            name: "Shalom's Special Ice Coffee",
+            price: "79 / 89",
+            sizes: [
+              { label: "R", price: 79 },
+              { label: "L", price: 89 },
+            ],
+          },
           { name: "With flavor (caramel/vanilla)", price: "+10" },
           { name: "Extra shot", price: "+10" },
         ],
@@ -155,16 +249,23 @@ export const menu: MenuSection[] = [
       {
         title: "Tea Pot (1/2 people)",
         items: [
-          { name: "Freshmint Tea", price: "77/97" },
-          { name: "Jasmine Tea", price: "77/97" },
-          { name: "Green Tea", price: "77/97" },
-          { name: "Earl Grey Tea", price: "77/97" },
-          { name: "Oolong Tea", price: "77/97" },
-          { name: "Lipton Tea", price: "77/97" },
-          { name: "Rooibos Tea", price: "77/97" },
-          { name: "English Breakfast Tea", price: "77/97" },
-          { name: "Fresh Ginger & Honey Tea", price: "77/97" },
-        ],
+          "Freshmint Tea",
+          "Jasmine Tea",
+          "Green Tea",
+          "Earl Grey Tea",
+          "Oolong Tea",
+          "Lipton Tea",
+          "Rooibos Tea",
+          "English Breakfast Tea",
+          "Fresh Ginger & Honey Tea",
+        ].map((name) => ({
+          name,
+          price: "77/97",
+          sizes: [
+            { label: "1 person", price: 77 },
+            { label: "2 people", price: 97 },
+          ],
+        })),
       },
       {
         title: "Ice Tea",

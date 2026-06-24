@@ -9,8 +9,43 @@ type CartEntry = {
   qty: number;
 };
 
-function itemKey(subTitle: string, name: string) {
-  return `${subTitle}::${name}`;
+function itemKey(subTitle: string, name: string, size?: string) {
+  return size ? `${subTitle}::${name}::${size}` : `${subTitle}::${name}`;
+}
+
+function Stepper({
+  qty,
+  label,
+  onChange,
+}: {
+  qty: number;
+  label: string;
+  onChange: (qty: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        aria-label={`Decrease ${label}`}
+        onClick={() => onChange(qty - 1)}
+        disabled={qty === 0}
+        className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-stone-600 disabled:opacity-30 dark:border-stone-700 dark:text-stone-300"
+      >
+        −
+      </button>
+      <span className="w-4 text-center text-sm tabular-nums text-stone-900 dark:text-stone-50">
+        {qty}
+      </span>
+      <button
+        type="button"
+        aria-label={`Increase ${label}`}
+        onClick={() => onChange(qty + 1)}
+        className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300"
+      >
+        +
+      </button>
+    </div>
+  );
 }
 
 export default function Home() {
@@ -70,6 +105,49 @@ export default function Home() {
             </h2>
             <ul className="divide-y divide-stone-200 dark:divide-stone-800">
               {sub.items.map((item) => {
+                if (item.sizes) {
+                  return (
+                    <li key={item.name} className="py-2.5">
+                      <div className="mb-2 flex items-baseline justify-between gap-4">
+                        <span className="text-stone-700 dark:text-stone-300">
+                          {item.name}
+                        </span>
+                        <span className="whitespace-nowrap text-sm text-stone-400">
+                          {item.price}
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        {item.sizes.map((size) => {
+                          const key = itemKey(
+                            sub.title,
+                            item.name,
+                            size.label
+                          );
+                          const qty = cart[key]?.qty ?? 0;
+                          const label = `${item.name} (${size.label})`;
+                          return (
+                            <div
+                              key={size.label}
+                              className="flex items-center justify-between gap-4 pl-2"
+                            >
+                              <span className="text-sm text-stone-500 dark:text-stone-400">
+                                {size.label} · {size.price}
+                              </span>
+                              <Stepper
+                                qty={qty}
+                                label={label}
+                                onChange={(next) =>
+                                  setQty(key, label, size.price, next)
+                                }
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </li>
+                  );
+                }
+
                 const price = orderablePrice(item.price);
                 const key = itemKey(sub.title, item.name);
                 const qty = cart[key]?.qty ?? 0;
@@ -87,32 +165,13 @@ export default function Home() {
                         {item.price}
                       </span>
                       {price !== null && (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            aria-label={`Decrease ${item.name}`}
-                            onClick={() =>
-                              setQty(key, item.name, price, qty - 1)
-                            }
-                            disabled={qty === 0}
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-stone-600 disabled:opacity-30 dark:border-stone-700 dark:text-stone-300"
-                          >
-                            −
-                          </button>
-                          <span className="w-4 text-center text-sm tabular-nums text-stone-900 dark:text-stone-50">
-                            {qty}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label={`Increase ${item.name}`}
-                            onClick={() =>
-                              setQty(key, item.name, price, qty + 1)
-                            }
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300"
-                          >
-                            +
-                          </button>
-                        </div>
+                        <Stepper
+                          qty={qty}
+                          label={item.name}
+                          onChange={(next) =>
+                            setQty(key, item.name, price, next)
+                          }
+                        />
                       )}
                     </div>
                   </li>
