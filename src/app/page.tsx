@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { menu, orderablePrice } from "@/data/menu";
 
 type CartEntry = {
+  key: string;
   name: string;
   price: number;
   qty: number;
@@ -60,7 +61,7 @@ export default function Home() {
       if (qty <= 0) {
         delete next[key];
       } else {
-        next[key] = { name, price, qty };
+        next[key] = { key, name, price, qty };
       }
       return next;
     });
@@ -190,16 +191,21 @@ export default function Home() {
         <div className="fixed inset-x-0 bottom-0 z-20">
           {cartOpen && (
             <div className="mx-auto w-full max-w-2xl bg-white px-4 pt-3 dark:bg-stone-950 sm:px-6">
-              <ul className="max-h-60 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-800">
+              <ul className="max-h-72 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-800">
                 {entries.map((e) => (
                   <li
-                    key={e.name}
-                    className="flex items-center justify-between gap-4 py-2 text-sm"
+                    key={e.key}
+                    className="flex items-center justify-between gap-3 py-2 text-sm"
                   >
-                    <span className="text-stone-700 dark:text-stone-300">
-                      {e.qty} × {e.name}
+                    <span className="flex-1 text-stone-700 dark:text-stone-300">
+                      {e.name}
                     </span>
-                    <span className="font-medium text-stone-900 dark:text-stone-50">
+                    <Stepper
+                      qty={e.qty}
+                      label={e.name}
+                      onChange={(next) => setQty(e.key, e.name, e.price, next)}
+                    />
+                    <span className="w-10 text-right font-medium text-stone-900 dark:text-stone-50">
                       {e.qty * e.price}
                     </span>
                   </li>
