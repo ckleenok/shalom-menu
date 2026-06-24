@@ -187,13 +187,22 @@ export default function Home() {
         Shalom Café
       </footer>
 
+      {totalCount > 0 && cartOpen && (
+        <button
+          type="button"
+          aria-label="Close order"
+          onClick={() => setCartOpen(false)}
+          className="fixed inset-0 z-10 bg-black/40 backdrop-blur-sm"
+        />
+      )}
+
       {totalCount > 0 && (
         <div
           className="fixed inset-x-0 bottom-0 z-20"
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           {cartOpen && (
-            <div className="mx-auto w-full max-w-2xl bg-white px-3 pt-3 dark:bg-stone-950 sm:px-6">
+            <div className="mx-auto w-full max-w-2xl rounded-t-2xl bg-white px-3 pt-3 dark:bg-stone-950 sm:px-6">
               <ul className="max-h-72 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-800">
                 {entries.map((e) => (
                   <li
