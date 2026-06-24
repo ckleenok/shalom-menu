@@ -4,6 +4,12 @@ export type MenuItem = {
   note?: string;
 };
 
+/** Returns a numeric price only for plain single-price items (e.g. "79").
+ * Tiered (S/R/L) or addon ("+10") prices are display-only and not orderable. */
+export function orderablePrice(price: string): number | null {
+  return /^\d+$/.test(price) ? Number(price) : null;
+}
+
 export type MenuSubsection = {
   title: string;
   items: MenuItem[];

@@ -1,11 +1,39 @@
 "use client";
 
-import { useState } from "react";
-import { menu } from "@/data/menu";
+import { useMemo, useState } from "react";
+import { menu, orderablePrice } from "@/data/menu";
+
+type CartEntry = {
+  name: string;
+  price: number;
+  qty: number;
+};
+
+function itemKey(subTitle: string, name: string) {
+  return `${subTitle}::${name}`;
+}
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState(0);
+  const [cart, setCart] = useState<Record<string, CartEntry>>({});
+  const [cartOpen, setCartOpen] = useState(false);
   const section = menu[activeTab];
+
+  const setQty = (key: string, name: string, price: number, qty: number) => {
+    setCart((prev) => {
+      const next = { ...prev };
+      if (qty <= 0) {
+        delete next[key];
+      } else {
+        next[key] = { name, price, qty };
+      }
+      return next;
+    });
+  };
+
+  const entries = useMemo(() => Object.values(cart), [cart]);
+  const totalCount = entries.reduce((sum, e) => sum + e.qty, 0);
+  const totalPrice = entries.reduce((sum, e) => sum + e.qty * e.price, 0);
 
   return (
     <div className="flex flex-col flex-1 bg-stone-50 dark:bg-black">
@@ -34,26 +62,62 @@ export default function Home() {
         ))}
       </nav>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 pb-28 sm:px-6">
         {section.subsections.map((sub) => (
           <section key={sub.title} className="mb-8">
             <h2 className="mb-3 text-lg font-semibold text-stone-800 dark:text-stone-100">
               {sub.title}
             </h2>
             <ul className="divide-y divide-stone-200 dark:divide-stone-800">
-              {sub.items.map((item) => (
-                <li
-                  key={item.name}
-                  className="flex items-baseline justify-between gap-4 py-2.5"
-                >
-                  <span className="text-stone-700 dark:text-stone-300">
-                    {item.name}
-                  </span>
-                  <span className="whitespace-nowrap font-medium text-stone-900 dark:text-stone-50">
-                    {item.price}
-                  </span>
-                </li>
-              ))}
+              {sub.items.map((item) => {
+                const price = orderablePrice(item.price);
+                const key = itemKey(sub.title, item.name);
+                const qty = cart[key]?.qty ?? 0;
+
+                return (
+                  <li
+                    key={item.name}
+                    className="flex items-center justify-between gap-4 py-2.5"
+                  >
+                    <span className="text-stone-700 dark:text-stone-300">
+                      {item.name}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="whitespace-nowrap font-medium text-stone-900 dark:text-stone-50">
+                        {item.price}
+                      </span>
+                      {price !== null && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            aria-label={`Decrease ${item.name}`}
+                            onClick={() =>
+                              setQty(key, item.name, price, qty - 1)
+                            }
+                            disabled={qty === 0}
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-stone-600 disabled:opacity-30 dark:border-stone-700 dark:text-stone-300"
+                          >
+                            −
+                          </button>
+                          <span className="w-4 text-center text-sm tabular-nums text-stone-900 dark:text-stone-50">
+                            {qty}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Increase ${item.name}`}
+                            onClick={() =>
+                              setQty(key, item.name, price, qty + 1)
+                            }
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300"
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}
@@ -62,6 +126,51 @@ export default function Home() {
       <footer className="border-t border-stone-200 px-6 py-6 text-center text-xs text-stone-400 dark:border-stone-800">
         Shalom Café
       </footer>
+
+      {totalCount > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-20">
+          {cartOpen && (
+            <div className="mx-auto w-full max-w-2xl bg-white px-4 pt-3 dark:bg-stone-950 sm:px-6">
+              <ul className="max-h-60 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-800">
+                {entries.map((e) => (
+                  <li
+                    key={e.name}
+                    className="flex items-center justify-between gap-4 py-2 text-sm"
+                  >
+                    <span className="text-stone-700 dark:text-stone-300">
+                      {e.qty} × {e.name}
+                    </span>
+                    <span className="font-medium text-stone-900 dark:text-stone-50">
+                      {e.qty * e.price}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => setCart({})}
+                className="mb-3 mt-1 text-xs font-medium text-stone-400 underline"
+              >
+                Clear order
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setCartOpen((v) => !v)}
+            className="flex w-full items-center justify-between border-t border-stone-200 bg-white px-4 py-4 dark:border-stone-800 dark:bg-stone-950 sm:px-6"
+          >
+            <span className="mx-auto flex w-full max-w-2xl items-center justify-between">
+              <span className="text-sm font-medium text-stone-600 dark:text-stone-300">
+                {totalCount} item{totalCount !== 1 ? "s" : ""} · {cartOpen ? "Hide" : "View"} order
+              </span>
+              <span className="text-lg font-semibold text-stone-900 dark:text-stone-50">
+                {totalPrice}
+              </span>
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
